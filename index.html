@@ -1857,7 +1857,7 @@ function updDynamics(dt){
  for(const d of DEC)d.t-=dt;while(DEC.length&&DEC[0].t<=0)DEC.shift();
  for(let i=DL.length-1;i>=0;i--){DL[i].life-=dt;if(DL[i].life<=0)DL.splice(i,1)}
  for(const m of MOTES){m[0]+=Math.sin(TSEC*.3+m[3])*dt*.15;m[1]+=Math.cos(TSEC*.2+m[3])*dt*.1;m[2]+=dt*.1;if(m[2]>14)m[2]=-14}
- if(LV)for(const s of LV.smokes)if(s.near&&Math.floor(TNOW*7)!==s.lf){s.lf=Math.floor(TNOW*7);emit(s.x+(rnd()-.5),s.y,s.z+(rnd()-.5),(rnd()-.5)*.4,1.4,(rnd()-.5)*.4,3.2,.5,2.6,.12,.11,.1,.6,-.2,0,.2,.5)}
+ if(LV)for(const s of LV.smokes)if(s.near&&Math.floor(TNOW*7)!==s.lf){s.lf=Math.floor(TNOW*7);emit(s.x+(rnd()-.5),s.y,s.z+(rnd()-.5),(rnd()-.5)*.4,1.4,(rnd()-.5)*.4,3.2,.35,1.5,.46,.42,.38,.4,-.2,0,.2,.5)}
  updParticles(dt)}
 function fixedStep(dt){TNOW+=dt;updatePlayer(dt);updActors(dt);updMission(dt);updDoors(dt);updTank(dt);updTrain(dt);updHeli(dt);updVehs(dt);updDynamics(dt);
  P.cf=(P.cf||0)-dt;if(P.cf<=0){P.cf=.5;AU.combatFlag=ACT.some(a=>a.team==='e'&&!a.dead&&(a.see||a.mem>5.5))||P.dead===false&&TNOW-P.lastShot<3}
