@@ -1400,7 +1400,7 @@ function updCiv(a,dt){if(a.dead){a.vx*=.9;a.vz*=.9;return}
  if(TNOW-P.lastShot<2.5&&hdist(a.x,a.z,P.x,P.z)<35)a.fleeT=Math.max(a.fleeT||0,4);
  if((a.fleeT||0)>0){a.fleeT-=dt;a.waveT=0;a.crT=a.fleeT<1.5?.8:0;if(!a.path||a.pi>=a.path.length){const dx=a.x-P.x,dz=a.z-P.z,l=Math.hypot(dx,dz)||1,q=navPos(a.x+dx/l*14+(rnd()-.5)*6,a.z+dz/l*14+(rnd()-.5)*6,10);if(q)setPath(a,q[0],q[1],2500);else a.fleeT=0}if(a.crT<.5)followPath(a,dt,5.2)}
  else if(a.freed&&a.exitP){if(!a.path)setPath(a,a.exitP[0],a.exitP[1],4000);followPath(a,dt,3.6);a.crT=0}
- else{a.vx*=.8;a.vz*=.8;const d=hdist(a.x,a.z,P.x,P.z);a.waveT=d<9&&TNOW-P.lastShot>5?1:0;if(d<12)a.faceT=Math.atan2(P.x-a.x,-(P.z-a.z));a.crT=0}}
+ else{a.wT=(a.wT||(1+rnd()*3))-dt;if(a.wT<=0){a.wT=3.5+rnd()*4;const _a2=rnd()*TAU,_r2=2+rnd()*4,_q2=navPos(a.x+Math.cos(_a2)*_r2,a.z+Math.sin(_a2)*_r2,6);if(_q2)setPath(a,_q2[0],_q2[1],2000)}if(a.path&&followPath(a,dt,.9))a.path=null;if(!a.path){a.vx*=.8;a.vz*=.8}const d=hdist(a.x,a.z,P.x,P.z);a.waveT=d<9&&TNOW-P.lastShot>5?1:0;if(d<12)a.faceT=Math.atan2(P.x-a.x,-(P.z-a.z));a.crT=0}}
 function damageActor(a,dmg,mult,dx,dz,byP,head,wk){if(a.dead||a.team==='f'||a.invul)return;let d=dmg*mult;if(a.T&&a.T.armor&&!head&&wk!=='gren')d*=a.T.armor;if(a.type==='boss'&&a.hp-d<a.mhp*.18)d=Math.max(0,a.hp-a.mhp*.18);a.hp-=d;a.flinch=1;
  if(a.team==='e'){a.aware=true;a.mem=8;a.lkx=P.x;a.lkz=P.z;a.stun=Math.max(a.stun,.18);a.supp=Math.min(1,a.supp+.1);if(!a.silent)alertNear(a,9)}else if(a.team==='c')a.fleeT=10;
  if(a.hp<=0)killActor(a,dx,dz,byP,head,wk)}
