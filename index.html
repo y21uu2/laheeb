@@ -1651,7 +1651,7 @@ function spawnVeh(s,i,gid){const j=LV.jeep,side=s.side*(i%2?-1:1),v={x:side*3.6,
  for(let k=0;k<2;k++){const a=mkActor('e','rifle',v.x,v.z,{group:gid,exact:true,hold:true,y:1.1});a.mounted={v,dx:0,dz:k?-.9:.8};a.aware=true;a.mem=8;a.cb='peek';a.state='combat';a.hold=true;a.reacted=true;v.riders.push(a)}LV.vehs.push(v)}
 function updVehs(dt){const j=LV.jeep;if(!j)return;for(const v of LV.vehs){if(!v.alive){v.z+=(j.speed-1)*dt;continue}v.rel+=(v.relT-v.rel)*Math.min(1,dt*.35);v.z=j.z+v.rel;v.x+=(v.lat-v.x)*Math.min(1,dt)}}
 function wpOf(o){return o.pos||(o.house||o.hall?resolvePos(o):o.roof!==undefined?resolvePos({roof:o.roof}):wp(o.at||0))}
-function startObj(i,silent){MS.oi=i;const o=M.obj[i];MS.obj=o;MS.ot=0;MS.count=0;MS.items=null;MS.timer=-1;MS.wi=0;
+function startObj(i,silent){MS.oi=i;const o=M.obj[i];if(i===2&&!silent&&MIDLINES[M.ch]&&!MS.midDone){MS.midDone=true;after(.5,()=>{if(ST==='play')runCine({shots:autoShots('mid',[P.x,P.z]),lines:MIDLINES[M.ch],done:()=>{beginPlay()}})})}MS.obj=o;MS.ot=0;MS.count=0;MS.items=null;MS.timer=-1;MS.wi=0;
  if(o.t==='hold')MS.timer=o.time;
  if(o.sp)spawnSet(o.sp,i+1);
  if(o.halt)MS.halt=true;if(o.beat)doBeat(o.beat);
@@ -1744,6 +1744,8 @@ function genMosque(P){const R=LV.R,len=P.len;LV.bounds=[-30,-8,30,len+8];LV.star
  for(let z=14;z<len-26;z+=14){for(const s of[-1,1]){bx('wood',s*10-1.5,0,z+3,s*10+1.5,.9,z+3.8,[210,180,140],{f:F_SOLID|F_COVER,m:2});crate(s*22,z+6,1)}}
  const hh=enterHouse(1,len-34,22,16,{doorZ:len-23,col:[250,245,225]});LV.house=hh;for(let k=0;k<4;k++)cylG('plaster',hh.FX(5+k*2.6),0,len-34+4,.5,6,C.cream,10,.45,{col:true,f:F_SOLID});furniture('carpet',hh.FX(8),len-23,'z');furniture('carpet',hh.FX(11),len-23,'z');
  LV.smokes.push({x:-40,z:len*.6,y:0,s:2.5})}
+const MIDLINES={1:[['مريم','فيه صوت مدرّعة جاي من ناحية الترعة، خد بالك.'],['عمر','الفرقة تفضل على الحيطة الشمال، وأنا هغطيكم.']],2:[['مريم','الطيران شايف حركة على الأسطح، عينك على فوق.'],['سليم','لو طلعنا السطح هنبقى في النور، خلينا في الضل.']],3:[['مريم','القافلة اتحركت بدري، عندك عشر دقايق قبل ما تعدّي.'],['حسن','الرمل بيفضح أي حركة... امشي على الحافة.']]};
+function buildCivs(){if(M.stealth)return;const n=M.kind==='street'?5:M.kind==='compound'?3:M.kind==='highway'?2:0;if(!n)return;for(let i=0;i<n;i++){const t=LV.pts[(rnd()*LV.pts.length)|0];const q=navPos(t[0]+(rnd()-.5)*26,t[1]+(rnd()-.5)*26,8)||navPos(t[0],t[1],8);if(!q)continue;const c=mkActor('c','civ',q[0],q[1],{exact:true});c.fleeT=0;c.name='مدني';c.pts=null;c.state='idle'}}
 function buildSquad(){const roles=M.squad||['leader','rifle','gun','medic'];const lead=M.id<=4;let slot=0;
  const set=lead?['leader','rifle','gun','medic']:M.id===5?['rifle','gun','medic','guide']:['rifle','gun','medic'];
  if(M.stealth||M.id===10&&false)return;
@@ -1754,7 +1756,7 @@ async function startMission(id,cp,restored){
  try{if(LV)disposeLevel();ACT.length=0;NADES.length=0;TRC.length=0;DEC.length=0;TIM.length=0;pcount=0;DL.length=0;AID=0;pickGen(m);finalizeLevel();LV.qhook=QH}catch(e){fatal('تعذّر بناء المرحلة.');console.warn(e);return}
  MS={t:0,ot:0,kills:0,head:0,shots:0,hits:0,deaths:0,civ:0,oi:0,obj:null,cp:0,count:0,enemyPeak:0,alarm:false,failed:false};
  Object.assign(P,{x:LV.start.x,y:LV.floorY,z:LV.start.z,vx:0,vz:0,vy:0,yaw:LV.start.yaw,pitch:0,hp:100,dead:false,cr:0,eyeY:1.7,sy:0,recP:0,recY:0,kick:0,revived:false,reviving:0,stillT:0,shake:0,invul:0,flash:0,mantle:null,slideT:0,fireT:0,aimT:0,spT:0});
- wInit();buildSquad();
+ wInit();buildSquad();buildCivs();
  for(const it of LV.ints)if(it.door&&it.door.breach&&m.id!==2&&m.id!==10)it.door.breach=false;
  if(m.id===2||m.id===10){const h=LV.house;if(h&&h.door){h.door.breach=true}}
  /* ammo crates are placed during level generation */
