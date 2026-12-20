@@ -391,7 +391,7 @@ const TG={
   if(n>.97){c+=40;ht+=.25}else if(n<.025){c-=45;ht-=.2}
   const st=fbm(u*.5,v*4,4,3);if(st>.6)c-=(st-.6)*80;if(y%128<2)c-=18;
   o[0]=c+3;o[1]=c+1;o[2]=c-4;o[3]=rg;o[4]=ht},2);cracks(t,3,w/2,.55,.1,5);return t},
- asphalt:w=>{const t=gen(w,(u,v,x,y,o)=>{const a=fbm(u,v,4,5),b=fbm(u+.3,v+.6,16,3),n=hs(x,y);let c=(80*(.74+.5*a))+(b-.5)*12,ht=.45+(b-.5)*.3+(n-.5)*.4,rg=.88;
+ asphalt:w=>{const t=gen(w,(u,v,x,y,o)=>{const a=fbm(u,v,4,5),b=fbm(u+.3,v+.6,16,3),n=hs(x,y);let c=(96*(.76+.5*a))+(b-.5)*12,ht=.45+(b-.5)*.3+(n-.5)*.4,rg=.88;
   if(n>.955){c+=55+hs(y,x)*40;ht+=.3;rg=.7}else if(n<.04){c-=22;ht-=.2}
   const tw=fbm(u,v,3,3);if(tw>.62)c-=(tw-.62)*80;o[0]=c+2;o[1]=c+2;o[2]=c+4;o[3]=rg;o[4]=ht},3);cracks(t,6,w/2.2,.3,.16,3);return t},
  sand:w=>gen(w,(u,v,x,y,o)=>{const a=fbm(u,v,3,5),b=fbm(u,v,24,2),rip=Math.sin((u+a*.35)*TAU*14)*.5+.5;let k=.78+.3*a+.06*rip;if(fbm(u,v,9,3)>.62)k*=.86;const n=hs(x,y)-.5;
@@ -499,7 +499,7 @@ function useMat(m){curMat=m;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXT
 function drawStatic(pl,mx,cam,shadow){const cull=mx>0;for(let i=0;i<LV.chunks.length;i++){const ch=LV.chunks[i];if(!aabbVis(pl,ch.mn,ch.mx))continue;
   if(cull){const dx=Math.max(ch.mn[0]-cam.x,0,cam.x-ch.mx[0]),dz=Math.max(ch.mn[2]-cam.z,0,cam.z-ch.mx[2]);if(dx*dx+dz*dz>mx*mx)continue}
   for(let k=0;k<ch.draws.length;k++){const d=ch.draws[k];if(!shadow&&d.mat!==curMat)useMat(d.mat);gl.bindVertexArray(d.mesh.vao);gl.drawElements(gl.TRIANGLES,d.mesh.cnt,gl.UNSIGNED_INT,0);STAT.dc++;STAT.tr+=d.mesh.cnt/3}}}
-function drawBatches(shadow,vm){for(let i=0;i<BL.length;i++){const b=BL[i];if(!b.n||b.vm!==vm)continue;if(!shadow&&b.mat!==curMat)useMat(b.mat);gl.bindVertexArray(b.vao);gl.drawElementsInstanced(gl.TRIANGLES,b.mesh.cnt,gl.UNSIGNED_INT,0,b.n);STAT.dc++;STAT.tr+=b.n*b.mesh.cnt/3}}
+function drawBatches(shadow,vm){let _fk=1;for(let i=0;i<BL.length;i++){const b=BL[i];if(!b.n||b.vm!==vm)continue;if(!shadow&&b.mat!==curMat)useMat(b.mat);if(!shadow){const k=b.fogK||1;if(k!==_fk){_fk=k;gl.uniform1f(PL.uFD,ENV.fd*Qs.fd*k)}}gl.bindVertexArray(b.vao);gl.drawElementsInstanced(gl.TRIANGLES,b.mesh.cnt,gl.UNSIGNED_INT,0,b.n);STAT.dc++;STAT.tr+=b.n*b.mesh.cnt/3}}
 function renderFrame(cam,vmFov,showVM,time){
  STAT.dc=0;STAT.tr=0;
  M4.persp(PJ,cam.fov,ASP,.12,Math.max(60,260*Qs.cull));M4.look(VW,cam.x,cam.y,cam.z,cam.fx,cam.fy,cam.fz);M4.mul(PJ,VW,VP);frustum(VP,FRU);
@@ -1165,9 +1165,9 @@ const _o=[0,0,0,0,0,0],TMC=new Float32Array(16);
 function ik2(sx,sy,sz,tx,ty,tz,l1,l2,px,py,pz,o){let dx=tx-sx,dy=ty-sy,dz=tz-sz,d=Math.hypot(dx,dy,dz);const mx=l1+l2-.01;if(d>mx){const k=mx/d;tx=sx+dx*k;ty=sy+dy*k;tz=sz+dz*k;dx*=k;dy*=k;dz*=k;d=mx}if(d<.06)d=.06;
  const ux=dx/d,uy=dy/d,uz=dz/d,a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(l1*l1-a*a,0));const dp=px*ux+py*uy+pz*uz;let qx=px-dp*ux,qy=py-dp*uy,qz=pz-dp*uz;const ql=Math.hypot(qx,qy,qz)||1;qx/=ql;qy/=ql;qz/=ql;
  o[0]=sx+ux*a+qx*h;o[1]=sy+uy*a+qy*h;o[2]=sz+uz*a+qz*h;o[3]=tx;o[4]=ty;o[5]=tz}
-function seg3(b,A,B,dx,dz,hint,c){segM(TMC,A[0],A[1],A[2],B[0],B[1],B[2],dx,dz,hint[0],hint[1],hint[2]);bAdd(b,TMC,c[0],c[1],c[2])}
+function seg3(b,A,B,dx,dz,hint,c){segM(TMC,A[0],A[1],A[2],B[0],B[1],B[2],dx,dz,hint[0],hint[1],hint[2]);const K=1.45;bAdd(b,TMC,clamp((c[0]-.42)*K+.42,0,1),clamp((c[1]-.42)*K+.42,0,1),clamp((c[2]-.42)*K+.42,0,1))}
 let BC,BS,BB,BW;
-function initBatches(){BC=getB('cap','cloth',false,900);BS=getB('sph','cloth',false,500);BB=getB('box','cloth',false,500);BW=getB('box','wmetal',false,200)}
+function initBatches(){if(!MAT.uch){MAT.uch=Object.assign({},MAT.cloth,{name:'uch'});MAT.uwm=Object.assign({},MAT.wmetal,{name:'uwm'})}BC=getB('cap','uch',false,900);BS=getB('sph','uch',false,500);BB=getB('box','uch',false,500);BW=getB('box','uwm',false,200);for(const b of[BC,BS,BB,BW])b.fogK=.5}
 const LOOKS={
  robe:[[.95,.9,.78],[.55,.62,.72],[.62,.5,.36],[.44,.38,.3],[.97,.97,.95],[.5,.55,.45],[.78,.74,.62]],shirt:[[.5,.55,.38],[.72,.66,.5],[.36,.34,.28],[.55,.55,.55],[.34,.44,.32],[.45,.3,.25],[.62,.6,.5]],pants:[[.34,.32,.28],[.55,.5,.38],[.4,.45,.3],[.3,.38,.52],[.44,.42,.36]],
  skin:[[.86,.64,.5],[.72,.5,.38],[.62,.44,.32],[.78,.58,.44]],hat:[[.95,.95,.95],[.78,.2,.2],[.26,.24,.2],[.4,.4,.35],[.3,.28,.24]]};
