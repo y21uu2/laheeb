@@ -391,7 +391,7 @@ const TG={
   if(n>.97){c+=40;ht+=.25}else if(n<.025){c-=45;ht-=.2}
   const st=fbm(u*.5,v*4,4,3);if(st>.6)c-=(st-.6)*80;if(y%128<2)c-=18;
   o[0]=c+3;o[1]=c+1;o[2]=c-4;o[3]=rg;o[4]=ht},2);cracks(t,3,w/2,.55,.1,5);return t},
- asphalt:w=>{const t=gen(w,(u,v,x,y,o)=>{const a=fbm(u,v,4,5),b=fbm(u+.3,v+.6,16,3),n=hs(x,y);let c=(56*(.7+.55*a))+(b-.5)*10,ht=.45+(b-.5)*.3+(n-.5)*.4,rg=.88;
+ asphalt:w=>{const t=gen(w,(u,v,x,y,o)=>{const a=fbm(u,v,4,5),b=fbm(u+.3,v+.6,16,3),n=hs(x,y);let c=(80*(.74+.5*a))+(b-.5)*12,ht=.45+(b-.5)*.3+(n-.5)*.4,rg=.88;
   if(n>.955){c+=55+hs(y,x)*40;ht+=.3;rg=.7}else if(n<.04){c-=22;ht-=.2}
   const tw=fbm(u,v,3,3);if(tw>.62)c-=(tw-.62)*80;o[0]=c+2;o[1]=c+2;o[2]=c+4;o[3]=rg;o[4]=ht},3);cracks(t,6,w/2.2,.3,.16,3);return t},
  sand:w=>gen(w,(u,v,x,y,o)=>{const a=fbm(u,v,3,5),b=fbm(u,v,24,2),rip=Math.sin((u+a*.35)*TAU*14)*.5+.5;let k=.78+.3*a+.06*rip;if(fbm(u,v,9,3)>.62)k*=.86;const n=hs(x,y)-.5;
