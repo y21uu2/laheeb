@@ -1129,8 +1129,10 @@ function fireWeapon(){const k=curK(),w=curW(),s=curS();if(w.melee){knifeAttack()
  s.mag--;P.fireT=w.rate;SAVE.stats.shots++;MS.shots++;P.lastShot=TNOW;
  const moving=P.speed>.6,aimed=P.aimT>.7,base=aimed?w.aim:w.hip,cone=(base+(moving?w.mv:0))*(P.cr>.5?.85:1)*DEG;
  const eyeX=cam.x,eyeY=cam.y,eyeZ=cam.z;const yaw=P.yaw+P.recY*DEG,pit=P.pitch+P.recP*DEG;
+ let aYaw=yaw,aPit=pit,aCone=cone;{let best=null,bd=1e9;for(const a of ACT){if(a.dead||a.team!=='e')continue;const ddx=a.x-eyeX,ddz=a.z-eyeZ,dd=Math.hypot(ddx,ddz);if(dd>70||dd<1.5)continue;const ty=Math.atan2(ddx,-ddz),tp=Math.atan2((a.y+1.25)-eyeY,dd);const ay=Math.abs(angd(ty,yaw)),ap=Math.abs(tp-pit);if(ay<9*DEG&&ap<7*DEG&&ay<bd&&los(eyeX,eyeY,eyeZ,a.x,a.y+1.25,a.z)){bd=ay;best=[ty,tp]}}
+  if(best){const st=aimed?.8:.5;aYaw=yaw+angd(best[0],yaw)*st;aPit=pit+(best[1]-pit)*st;aCone=cone*.6}}
  let hits=0,head=false,kill=false;
- for(let p=0;p<w.pel;p++){const ra=rnd()*TAU,rr=Math.sqrt(rnd())*cone,yy=yaw+Math.cos(ra)*rr,pp=pit+Math.sin(ra)*rr;
+ for(let p=0;p<w.pel;p++){const ra=rnd()*TAU,rr=Math.sqrt(rnd())*aCone,yy=aYaw+Math.cos(ra)*rr,pp=aPit+Math.sin(ra)*rr;
   const dx=Math.sin(yy)*Math.cos(pp),dy=Math.sin(pp),dz=-Math.cos(yy)*Math.cos(pp);
   const r=hitScan(eyeX,eyeY,eyeZ,dx,dy,dz,w,'p',1);suppressNear(eyeX,eyeY,eyeZ,dx,dy,dz,r.t);
   if(r.hit&&r.a){hits++;if(r.head)head=true;if(r.kill)kill=true}if(r.pt&&(MS.shots%3===0||w.pel>1)&&p<3)tracer(cam.x+Math.sin(yy)*.5+Math.cos(P.yaw)*.15,cam.y-.13,cam.z-Math.cos(yy)*.5+Math.sin(P.yaw)*.15,r.pt[0],r.pt[1],r.pt[2])}
