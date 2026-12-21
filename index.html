@@ -1648,8 +1648,9 @@ const stx=(el,t)=>{if(el._t!==t){el.textContent=t;el._t=t}};
 function toast(t,ms){H.toast.textContent=t;H.toast.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>H.toast.style.opacity=0,ms||2800)}
 function cpMsg(t){H.cp.textContent=t;H.cp.style.opacity=1;clearTimeout(cpMsg.h);cpMsg.h=setTimeout(()=>H.cp.style.opacity=0,2200)}
 let subT=null;
+function vdur(t){try{return (VSD&&VSD.lines&&VSD.lines[t])?VSD.lines[t][1]:0}catch(e){return 0}}
 function showSub(spk,t,dur){if(!SET.sub&&spk!=='!')return;H.sub.innerHTML='<b></b><span></span>';H.sub.firstChild.textContent=spk+':';H.sub.lastChild.textContent=' '+t;H.sub.style.fontSize=(SET.subs*100)+'%';H.sub.style.display='block';clearTimeout(subT);subT=setTimeout(()=>H.sub.style.display='none',dur||Math.max(2200,t.length*75))}
-function say(spk,t,pri){showSub(spk,t);sndRadio();AU.duck=Math.max(AU.duck,2.5);speak(t,spk,pri>1)}
+function say(spk,t,pri){const vd=vdur(t);showSub(spk,t,vd?vd*1000+600:undefined);sndRadio();AU.duck=Math.max(AU.duck,2.5);speak(t,spk,pri>1)}
 function killFeed(n,wk,head){const d=document.createElement('div');d.textContent='قضيت على '+n+' — '+(WP[wk]?WP[wk].n:wk==='gren'?'قنبلة':'—')+(head?' (رأس)':'');H.kf.appendChild(d);setTimeout(()=>d.remove(),4000);while(H.kf.children.length>4)H.kf.firstChild.remove()}
 let hmT=null;
 function showHit(head,kill){H.hm.className='on'+(head&&kill?' hs':'');clearTimeout(hmT);hmT=setTimeout(()=>H.hm.className='',140);if(head&&kill)sndUI(4);else sndUI(3)}
@@ -1886,12 +1887,12 @@ function autoShots(kind,anchor){const sx=LV.start.x,sz=LV.start.z;const p1=LV.pt
   {a:[sx-2.5,1.7,sz+1],b:[sx-2.5,1.7,sz+14],la:[p1[0],1.6,p1[1]],lb:[p2[0],1.6,p2[1]],d:4.5},
   {a:[sx+2.5,1.3,sz-3.5],b:[sx+1.2,1.5,sz-2],la:[sx,1.6,sz+9],lb:[sx,1.6,sz+9],d:4.5}].map(s=>{s.a[1]+=fy;s.b[1]+=fy;s.la[1]+=fy;s.lb[1]+=fy;return s}).filter((s,i)=>i>0||!LV.indoor)}
  const x=anchor[0],z=anchor[1],y=P.y;return[{a:[x+7,y+3.5,z-7],b:[x+4,y+2.3,z-4.5],la:[x,y+1.5,z],lb:[x,y+1.6,z],d:6},{a:[x-5,y+1.2,z+5],b:[x-3.5,y+1.5,z+3.5],la:[x,y+1.7,z],lb:[x,y+1.7,z],d:5}]}
-function runCine(c){CN.on=true;CN.t=0;CN.shots=c.shots;CN.lines=c.lines||[];CN.done=c.done;CN.li=0;CN.dur=CN.shots.reduce((s,x)=>s+x.d,0);CN.lineStep=Math.max(3.3,CN.dur/Math.max(1,CN.lines.length));ST='cine';document.body.classList.add('cine');document.body.classList.remove('play');inReset();CN.sub=-1;
+function runCine(c){CN.on=true;CN.t=0;CN.shots=c.shots;CN.lines=c.lines||[];CN.done=c.done;CN.li=0;CN.dur=CN.shots.reduce((s,x)=>s+x.d,0);let vmax=0;for(const q of CN.lines){const v=vdur(q[1]);if(v>vmax)vmax=v}CN.lineStep=Math.max(3.3,CN.dur/Math.max(1,CN.lines.length),vmax+0.4);ST='cine';document.body.classList.add('cine');document.body.classList.remove('play');inReset();CN.sub=-1;
  if(CN.lines.length)after(0,()=>{})}
 function cineUpdate(dt){CN.t+=dt;let t=CN.t,sh=null,k=0;for(const s of CN.shots){if(t<=s.d){sh=s;k=t/s.d;break}t-=s.d}if(!sh){sh=CN.shots[CN.shots.length-1];k=1}
  const e=k*k*(3-2*k),L=(a,b)=>lerp(a,b,e);cam.x=L(sh.a[0],sh.b[0]);cam.y=L(sh.a[1],sh.b[1]);cam.z=L(sh.a[2],sh.b[2]);
  let fx=L(sh.la[0],sh.lb[0])-cam.x,fy=L(sh.la[1],sh.lb[1])-cam.y,fz=L(sh.la[2],sh.lb[2])-cam.z;const l=Math.hypot(fx,fy,fz)||1;cam.fx=fx/l;cam.fy=fy/l;cam.fz=fz/l;cam.fov=BASEFOV*.9;LIS.x=cam.x;LIS.z=cam.z;
- const li=Math.floor(CN.t/CN.lineStep);if(li!==CN.sub&&li<CN.lines.length){CN.sub=li;const q=CN.lines[li];showSub(q[0],q[1],CN.lineStep*900);sndRadio();speak(q[1],q[0],true)}
+ const li=Math.floor(CN.t/CN.lineStep);if(li!==CN.sub&&li<CN.lines.length){CN.sub=li;const q=CN.lines[li];showSub(q[0],q[1],Math.max(CN.lineStep*900,(vdur(q[1])||0)*1000+500));sndRadio();speak(q[1],q[0],true)}
  if(CN.t>=CN.dur+.4)endCine()}
 function endCine(){if(!CN.on)return;CN.on=false;H.sub.style.display='none';document.body.classList.remove('cine');try{speechSynthesis&&speechSynthesis.cancel()}catch(_){}const f=CN.done;CN.done=null;if(f)f()}
 /* ================= MISSION LIFECYCLE ================= */
