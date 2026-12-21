@@ -1315,7 +1315,7 @@ function loadSkinModel(){
    const tr=f32a(frames*nB*7);
    M.clips[nm]={dur,frames,tracks:tr};
   }
-  M.BPOS=BPOS;SK=M;M.faceTex=faceTexLoad();buildFace({});console.log('LAHEEB skin ready',M.bones,M.meshes.length,Object.keys(M.clips).join(','));
+  M.BPOS=BPOS;SK=M;M.faceTex=faceTexLoad();buildFace({});M.flagTex=flagTexLoad();buildFlag({});console.log('LAHEEB skin ready',M.bones,M.meshes.length,Object.keys(M.clips).join(','));
   SK.texes=[];const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);SK.texes[0]=t;SK.texes[1]=t;console.log('LAHEEB skin tex ok')};im.src='sold_tex1.jpg';
  }).catch(e=>console.warn('skin load failed',e));
 }
@@ -1324,28 +1324,37 @@ const SK_TINT={e:[.62,.58,.5,1],f:[.5,.55,.42,1],c:[.72,.66,.55,1]};
 /* ---- face: balaclava + goggles plate weighted to head bone 5 ---- */
 function faceCanvas(){const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');
  g.clearRect(0,0,256,256);
- g.save();g.beginPath();g.ellipse(128,130,110,118,0,0,7);g.clip();
- g.fillStyle='#14171a';g.fillRect(0,0,256,256);
- for(let i=0;i<2600;i++){const v=15+Math.random()*26|0;g.fillStyle='rgba('+v+','+(v+2)+','+v+',0.6)';g.fillRect(Math.random()*256,Math.random()*256,2,2)}
- g.fillStyle='#20241f';g.fillRect(0,84,256,64);
- g.fillStyle='#2b2f26';g.fillRect(0,84,256,7);g.fillRect(0,141,256,7);
- for(const cx of [74,182]){
-  g.beginPath();g.ellipse(cx,116,40,29,0,0,7);g.fillStyle='#0e181a';g.fill();
-  g.lineWidth=5;g.strokeStyle='#4e5244';g.stroke();
-  g.beginPath();g.ellipse(cx,116,15,10,0,0,7);g.fillStyle='#a9b2ad';g.fill();
-  g.beginPath();g.ellipse(cx+1,116,6.5,7.5,0,0,7);g.fillStyle='#12181b';g.fill();
-  g.beginPath();g.ellipse(cx-6,111,3.5,2.6,-0.4,0,7);g.fillStyle='rgba(255,255,255,0.8)';g.fill()}
- const ng=g.createLinearGradient(0,140,0,186);ng.addColorStop(0,'rgba(0,0,0,0.45)');ng.addColorStop(1,'rgba(0,0,0,0)');
- g.fillStyle=ng;g.fillRect(112,140,32,46);
- g.fillStyle='rgba(0,0,0,0.45)';g.fillRect(106,196,44,5);
- g.fillStyle='rgba(255,255,255,0.05)';g.fillRect(40,206,176,3);
+ g.save();g.beginPath();g.ellipse(128,132,114,122,0,0,7);g.clip();
+ g.fillStyle='#0e1012';g.fillRect(0,0,256,256);
+ for(let i=0;i<2200;i++){const v=10+Math.random()*18|0;g.fillStyle='rgba('+v+','+(v+1)+','+(v+2)+',0.65)';g.fillRect(Math.random()*256,Math.random()*256,2,2)}
+ /* tactical goggle frame: slightly curved rounded rectangle */
+ g.fillStyle='#08090a';g.beginPath();
+ g.moveTo(16,96);g.quadraticCurveTo(128,84,240,96);g.lineTo(240,158);g.quadraticCurveTo(128,172,16,158);g.closePath();g.fill();
+ g.strokeStyle='#1d2124';g.lineWidth=6;g.stroke();
+ /* two dark blue-grey lenses */
+ for(const cx of [76,180]){
+  g.save();g.beginPath();
+  g.moveTo(cx-40,102);g.quadraticCurveTo(cx,96,cx+40,102);g.lineTo(cx+40,150);g.quadraticCurveTo(cx,158,cx-40,150);g.closePath();
+  g.clip();
+  const lg=g.createLinearGradient(0,96,0,158);lg.addColorStop(0,'#39485a');lg.addColorStop(.45,'#232e3a');lg.addColorStop(1,'#151c24');
+  g.fillStyle=lg;g.fillRect(cx-44,94,88,68);
+  const rg=g.createLinearGradient(cx-40,100,cx-6,140);rg.addColorStop(0,'rgba(198,222,240,0.30)');rg.addColorStop(1,'rgba(198,222,240,0)');
+  g.fillStyle=rg;g.beginPath();g.moveTo(cx-38,100);g.lineTo(cx-10,100);g.lineTo(cx-26,150);g.lineTo(cx-40,146);g.closePath();g.fill();
+  g.fillStyle='rgba(220,238,250,0.45)';g.beginPath();g.ellipse(cx-24,112,5,3,-0.5,0,7);g.fill();
+  g.restore();
+  g.strokeStyle='#0a0c0d';g.lineWidth=5;g.beginPath();
+  g.moveTo(cx-40,102);g.quadraticCurveTo(cx,96,cx+40,102);g.lineTo(cx+40,150);g.quadraticCurveTo(cx,158,cx-40,150);g.closePath();g.stroke()}
+ /* fabric folds under the goggles, no mouth, no chin */
+ g.strokeStyle='rgba(6,7,8,0.85)';g.lineWidth=4;
+ for(let i=0;i<4;i++){g.beginPath();g.moveTo(28+i*10,176+i*4);g.quadraticCurveTo(128,196+i*3,228-i*10,176+i*4);g.stroke()}
+ g.fillStyle='rgba(255,255,255,0.035)';g.fillRect(30,206,196,3);
  g.restore();
  g.globalCompositeOperation='destination-in';
- g.beginPath();g.ellipse(128,130,110,118,0,0,7);g.fillStyle='#fff';g.fill();
+ g.beginPath();g.ellipse(128,132,114,122,0,0,7);g.fillStyle='#fff';g.fill();
  g.globalCompositeOperation='source-over';
  return c}
 function faceTexLoad(){const im=faceCanvas();const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
-function buildFace(p){p=p||{};const COLS=9,ROWS=8,W=p.w||19,Z0=p.z0==null?153.5:p.z0,Z1=p.z1==null?176.5:p.z1,Y=p.y==null?11.9:p.y,CX=p.curv==null?1.2:p.curv,CZ=p.curvz==null?0.5:p.curvz;
+function buildFace(p){p=p||{};const COLS=9,ROWS=8,W=p.w||21.5,Z0=p.z0==null?150.5:p.z0,Z1=p.z1==null?178:p.z1,Y=p.y==null?15.0:p.y,CX=p.curv==null?0.9:p.curv,CZ=p.curvz==null?0.5:p.curvz;
  const pos=[],uv=[],idx=[];
  for(let r=0;r<=ROWS;r++)for(let c=0;c<=COLS;c++){const fx=c/COLS,fz=r/ROWS;const x=-W/2+fx*W;const z=Z0+fz*(Z1-Z0);
   const y=Y-Math.pow(x/(W/2),2)*CX-Math.pow((z-(Z0+Z1)/2)/((Z1-Z0)/2),2)*CZ;pos.push(x,y,z);uv.push(fx,1-fz)}
@@ -1363,6 +1372,42 @@ function buildFace(p){p=p||{};const COLS=9,ROWS=8,W=p.w||19,Z0=p.z0==null?153.5:
  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
  gl.bindVertexArray(null);
  SK.face={vao,count:idx.length};SK.faceP=p;return 'face '+idx.length/3+' tris'}
+
+/* ---- Egyptian flag patch on the shoulder bone ---- */
+function flagCanvas(){const c=document.createElement('canvas');c.width=96;c.height=64;const g=c.getContext('2d');
+ g.fillStyle='#ce1126';g.fillRect(0,0,96,22);g.fillStyle='#f4f4f2';g.fillRect(0,22,96,20);g.fillStyle='#141414';g.fillRect(0,42,96,22);
+ g.fillStyle='#c8a53c';
+ g.beginPath();g.moveTo(48,24);g.lineTo(56,28);g.lineTo(54,34);g.lineTo(58,40);g.lineTo(48,38);g.lineTo(38,40);g.lineTo(42,34);g.lineTo(40,28);g.closePath();g.fill();
+ g.fillStyle='#f4f4f2';g.fillRect(0,0,96,2);g.fillRect(0,62,96,2);
+ g.strokeStyle='rgba(0,0,0,0.45)';g.lineWidth=3;g.strokeRect(0,0,96,64);
+ return c}
+function flagTexLoad(){const im=flagCanvas();const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
+function probeBone(bi,axis,dir){let best=null;for(const M of SK.meshes){const v=M.v,w=M.w,nv=v.length/12;
+ for(let i=0;i<nv;i++){const b0=i*12,i4=i*4;let wh=0;for(let k=0;k<4;k++){if((v[b0+8+k]|0)===bi)wh+=w[i4+k]}if(wh<0.5)continue;
+  const q=axis==='x'?v[b0]:axis==='y'?v[b0+1]:v[b0+2];
+  if(!best||(dir<0?q<best[0]:q>best[0]))best=[q,v[b0],v[b0+1],v[b0+2]]}}
+ return best}
+function buildFlag(p){p=p||{};const bone=p.bone==null?7:p.bone,ax=p.ax||'x',dir=p.dir==null?-1:p.dir;
+ const S=p.s==null?1:p.s;const cx=p.cx==null?-46:p.cx,cy=p.cy==null?-1:p.cy,cz=p.cz==null?149:p.cz;
+ const W=(p.w==null?11:p.w)*S,H=(p.h==null?8:p.h)*S,flip=!!p.flip;
+ const pts=[];const hw=W/2,hh=H/2;
+ if(ax==='x'){pts.push([cx,cy-hw,cz-hh],[cx,cy+hw,cz-hh],[cx,cy+hw,cz+hh],[cx,cy-hw,cz+hh])}
+ else{pts.push([cx-hw,cy,cz-hh],[cx+hw,cy,cz-hh],[cx+hw,cy,cz+hh],[cx-hw,cy,cz+hh])}
+ const nx=ax==='x'?dir:0,ny=ax==='y'?dir:0,nz=ax==='z'?dir:0;
+ const uv=[[0,0],[1,0],[1,1],[0,1]];
+ const idx=flip?[0,2,1,0,3,2]:[0,1,2,0,2,3];
+ const data=new Float32Array(4*12),w2=new Float32Array(4*4);
+ for(let i=0;i<4;i++){data[i*12]=pts[i][0];data[i*12+1]=pts[i][1];data[i*12+2]=pts[i][2];data[i*12+3]=nx;data[i*12+4]=ny;data[i*12+5]=nz;data[i*12+6]=uv[i][0];data[i*12+7]=uv[i][1];data[i*12+8]=bone;data[i*12+9]=bone;data[i*12+10]=bone;data[i*12+11]=bone;w2[i*4]=1}
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,48,0);
+ gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,48,12);
+ gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,48,24);
+ gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,48,32);
+ const wb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bufferData(gl.ARRAY_BUFFER,w2,gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.FLOAT,false,0,0);
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
+ gl.bindVertexArray(null);SK.flag={vao,count:6};SK.flagP=p;return 'flag ok'}
 function drawSkinActors(cam,VP,useSh){
  if(!SK||!SKQ.length)return;
  if(!SKP)SKP=mkProg(VS_CHAR,FS_CHAR,['uVP','uSM','uModel','uBones','uTint','uA','uSh','uCam','uSunD','uSunC','uSky','uGnd','uFog','uFD','uShOn','uSMi','uAmb','uExpo']);
@@ -1398,6 +1443,7 @@ function drawSkinActors(cam,VP,useSh){
   gl.uniformMatrix4fv(SKP.uModel,false,mdl);
   for(let mi=0;mi<SK.meshes.length;mi++){const m=SK.meshes[mi];const tx=(SK.texes&&SK.texes[0])||MAT.cloth.a;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);STAT.dc++}
   if(SK.face&&SK.faceTex&&a.team!=='c'){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,SK.faceTex);gl.bindVertexArray(SK.face.vao);gl.drawElements(gl.TRIANGLES,SK.face.count,gl.UNSIGNED_INT,0);STAT.dc++}
+  if(SK.flag&&SK.flagTex&&a.team!=='c'){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,SK.flagTex);gl.bindVertexArray(SK.flag.vao);gl.drawElements(gl.TRIANGLES,SK.flag.count,gl.UNSIGNED_INT,0);STAT.dc++}
  }
  gl.activeTexture(gl.TEXTURE0);
 }
@@ -2223,7 +2269,7 @@ async function boot(){
   await buildTextures((k,n)=>setLoad(.05+k*.7,'جارٍ إنشاء الخامات…'));initBatches();loadSkinModel();setLoad(.82,'جارٍ بناء الشارع…');await sleep(30);
   applyQuality();M=MISN[1];pickGen(M);finalizeLevel();LV.qhook=QH;MS={t:0,kills:0,head:0,shots:0,hits:0,deaths:0,civ:0,obj:null,oi:0};
   Object.assign(P,{x:LV.start.x,z:LV.start.z,y:0,hp:100});wInit();
-  setLoad(1,'جاهز');await sleep(250);hideLoading();ST='menu';document.body.classList.add('menu');showMenu();window.LAHEEB={v:'1.5.3',face:(p)=>buildFace(p||{}),faceHide:()=>{SK.face=null;return'ok'},faceShow:()=>{buildFace(SK.faceP||{});return'ok'},huv:(a,b)=>{try{if(!SK)return'noskin';const M=SK.meshes[0],v=M.v,w=M.w,nv=v.length/12;let u0=9,u1=-9,v0=9,v1=-9,n=0;const smp=[];for(let i=0;i<nv;i++){const b0=i*12,i4=i*4;let wh=0;for(let k=0;k<4;k++){if((v[b0+8+k]|0)===5)wh+=w[i4+k]}if(wh<0.4)continue;const y=v[b0+1],z=v[b0+2];if(y<a||y>b)continue;const u=v[b0+6],vv=v[b0+7];n++;if(u<u0)u0=u;if(u>u1)u1=u;if(vv<v0)v0=vv;if(vv>v1)v1=vv;if(smp.length<6)smp.push([+u.toFixed(3),+vv.toFixed(3),+v[b0].toFixed(1),+y.toFixed(1),+z.toFixed(1)])}return JSON.stringify({n,u0:+u0.toFixed(3),u1:+u1.toFixed(3),v0:+v0.toFixed(3),v1:+v1.toFixed(3),smp})}catch(e){return'ERR '+e.message}},hband:()=>{try{const M=SK.meshes[0],v=M.v,w=M.w,nv=v.length/12;const bands={};for(let i=0;i<nv;i++){const b0=i*12,i4=i*4;let wh=0;for(let k=0;k<4;k++){if((v[b0+8+k]|0)===5)wh+=w[i4+k]}if(wh<0.4)continue;const y=v[b0+1],z=v[b0+2];if(z<150)continue;const key=Math.round(y/4)*4;const B=bands[key]||(bands[key]={n:0,u0:9,u1:-9,v0:9,v1:-9});B.n++;const u=v[b0+6],vv=v[b0+7];if(u<B.u0)B.u0=u;if(u>B.u1)B.u1=u;if(vv<B.v0)B.v0=vv;if(vv>B.v1)B.v1=vv}const o=[];for(const k in bands){const B=bands[k];o.push([+k,B.n,+B.u0.toFixed(3),+B.u1.toFixed(3),+B.v0.toFixed(3),+B.v1.toFixed(3)])}o.sort((a,b)=>a[0]-b[0]);return JSON.stringify(o)}catch(e){return'ERR '+e.message}},rsc:(m)=>{try{if(!SK)return'noskin';const B=m||{},BP=SK.BPOS;let moved=0;for(const M of SK.meshes){const v=M.v,o=M.vo,w=M.w,nv=o.length/12;for(let i=0;i<nv;i++){const b0=i*12,i4=i*4;let ax=0,ay=0,az=0,sw=0;for(let k=0;k<4;k++){const wt=w[i4+k];if(!(wt>0))continue;const bi=o[b0+8+k]|0;sw+=wt;const sc=B[bi];if(sc){const r=BP[bi];ax+=wt*(r[0]+(o[b0]-r[0])*sc[0]);ay+=wt*(r[1]+(o[b0+1]-r[1])*sc[1]);az+=wt*(r[2]+(o[b0+2]-r[2])*sc[2])}else{ax+=wt*o[b0];ay+=wt*o[b0+1];az+=wt*o[b0+2]}}if(sw>0){v[b0]=ax/sw;v[b0+1]=ay/sw;v[b0+2]=az/sw;if(v[b0]!==o[b0]||v[b0+1]!==o[b0+1]||v[b0+2]!==o[b0+2])moved++}}gl.bindBuffer(gl.ARRAY_BUFFER,M.vb);gl.bufferData(gl.ARRAY_BUFFER,M.v,gl.STATIC_DRAW)}gl.bindBuffer(gl.ARRAY_BUFFER,null);return'moved '+moved}catch(e){return'ERR '+e.message}},stage:(o)=>{try{if(!ACT.length)return'noactors';const a=ACT[o.i||0];POSE={a,x:o.x,z:o.z,yaw:o.yaw||0,clip:o.clip||'Idle',ph:o.ph||0};CAMOVR=[o.cx,o.cy,o.cz,o.tx,o.ty,o.tz];return JSON.stringify({n:ACT.length,team:a.team,ax:+a.x.toFixed(2),az:+a.z.toFixed(2)})}catch(e){return'ERR '+e.message}},unstake:()=>{POSE=null;CAMOVR=null;return'ok'},who:()=>{try{return JSON.stringify(ACT.slice(0,8).map(a=>({t:a.team,x:+a.x.toFixed(1),z:+a.z.toFixed(1),y:+a.y.toFixed(1),yaw:+a.yaw.toFixed(2)})))}catch(e){return'ERR '+e.message}},state:()=>{try{return JSON.stringify({st:ST,n:ACT.length,skq:SKQ.length,posed:!!POSE,cam:[+cam.x.toFixed(1),+cam.y.toFixed(1),+cam.z.toFixed(1)]})}catch(e){return'ERR '+e.message}},uvHead:()=>{try{if(!SK)return 'noskin';let mnY=1e9,mxY=-1e9,V=SK.meshes[0];for(let i=0;i<V.v.length;i+=12){const y=V.v[i+1];if(y<mnY)mnY=y;if(y>mxY)mxY=y}const cut=mnY+(mxY-mnY)*0.88;let u0=9,u1=-9,v0=9,v1=-9,n=0;for(let i=0;i<V.v.length;i+=12){if(V.v[i+1]<cut)continue;const u=V.v[i+6],vv=V.v[i+7];if(u<u0)u0=u;if(u>u1)u1=u;if(vv<v0)v0=vv;if(vv>v1)v1=vv;n++}return JSON.stringify({mnY:+mnY.toFixed(1),mxY:+mxY.toFixed(1),n,u0:+u0.toFixed(3),u1:+u1.toFixed(3),v0:+v0.toFixed(3),v1:+v1.toFixed(3)})}catch(e){return 'ERR '+e.message}},bones:()=>{try{if(!SK)return 'noskin';const inv=m=>{const a=m;const out=new Float32Array(16);const det=1/(a[0]*(a[5]*a[10]-a[6]*a[9])-a[4]*(a[1]*a[10]-a[2]*a[9])+a[8]*(a[1]*a[6]-a[2]*a[5]));out[0]=(a[5]*a[10]-a[6]*a[9])*det;out[4]=-(a[4]*a[10]-a[6]*a[8])*det;out[8]=(a[4]*a[9]-a[5]*a[8])*det;out[12]=0;out[1]=-(a[1]*a[10]-a[2]*a[9])*det;out[5]=(a[0]*a[10]-a[2]*a[8])*det;out[9]=-(a[0]*a[9]-a[1]*a[8])*det;out[13]=0;out[2]=(a[1]*a[6]-a[2]*a[5])*det;out[6]=-(a[0]*a[6]-a[2]*a[4])*det;out[10]=(a[0]*a[5]-a[1]*a[4])*det;out[14]=0;out[3]=-(a[3]*out[0]+a[7]*out[1]+a[11]*out[2]);out[7]=-(a[3]*out[4]+a[7]*out[5]+a[11]*out[6]);out[11]=-(a[3]*out[8]+a[7]*out[9]+a[11]*out[10]);out[15]=1;return out};const o=[];for(let i=0;i<SK.bones;i++){const m=SK.ibm.subarray(i*16,i*16+16);const t=[m[12],m[13],m[14]];o.push([i,SK.parent[i],+t[0].toFixed(1),+t[1].toFixed(1),+t[2].toFixed(1)])}return JSON.stringify(o)}catch(e){return 'ERR '+e.message}},dbgShots:(k)=>JSON.stringify(autoShots(k||'open',[P.x,P.z])),dbgCine:(k)=>{try{runCine({shots:autoShots(k||'mid',[P.x,P.z]),lines:(k==='open')?M.open:(MIDLINES[M.ch]||[]),done:()=>{if(ST==='cine'){CN.on=false;H.sub.style.display='none';document.body.classList.remove('cine');document.body.classList.add('play');ST='play'}}});return 'ok'}catch(e){return 'ERR '+e.message}},voice:()=>({load:VLOAD,lines:VCOUNT,last:VLAST,paused:VAUD?VAUD.paused:null,t:VAUD?+VAUD.currentTime.toFixed(2):null,rs:VAUD?VAUD.readyState:null})};requestAnimationFrame(frame);
+  setLoad(1,'جاهز');await sleep(250);hideLoading();ST='menu';document.body.classList.add('menu');showMenu();window.LAHEEB={v:'1.5.4',flag:(p)=>buildFlag(p||{}),probe:(b,a,d)=>{const r=probeBone(b,a,d);return JSON.stringify(r)},face:(p)=>buildFace(p||{}),faceHide:()=>{SK.face=null;return'ok'},faceShow:()=>{buildFace(SK.faceP||{});return'ok'},huv:(a,b)=>{try{if(!SK)return'noskin';const M=SK.meshes[0],v=M.v,w=M.w,nv=v.length/12;let u0=9,u1=-9,v0=9,v1=-9,n=0;const smp=[];for(let i=0;i<nv;i++){const b0=i*12,i4=i*4;let wh=0;for(let k=0;k<4;k++){if((v[b0+8+k]|0)===5)wh+=w[i4+k]}if(wh<0.4)continue;const y=v[b0+1],z=v[b0+2];if(y<a||y>b)continue;const u=v[b0+6],vv=v[b0+7];n++;if(u<u0)u0=u;if(u>u1)u1=u;if(vv<v0)v0=vv;if(vv>v1)v1=vv;if(smp.length<6)smp.push([+u.toFixed(3),+vv.toFixed(3),+v[b0].toFixed(1),+y.toFixed(1),+z.toFixed(1)])}return JSON.stringify({n,u0:+u0.toFixed(3),u1:+u1.toFixed(3),v0:+v0.toFixed(3),v1:+v1.toFixed(3),smp})}catch(e){return'ERR '+e.message}},hband:()=>{try{const M=SK.meshes[0],v=M.v,w=M.w,nv=v.length/12;const bands={};for(let i=0;i<nv;i++){const b0=i*12,i4=i*4;let wh=0;for(let k=0;k<4;k++){if((v[b0+8+k]|0)===5)wh+=w[i4+k]}if(wh<0.4)continue;const y=v[b0+1],z=v[b0+2];if(z<150)continue;const key=Math.round(y/4)*4;const B=bands[key]||(bands[key]={n:0,u0:9,u1:-9,v0:9,v1:-9});B.n++;const u=v[b0+6],vv=v[b0+7];if(u<B.u0)B.u0=u;if(u>B.u1)B.u1=u;if(vv<B.v0)B.v0=vv;if(vv>B.v1)B.v1=vv}const o=[];for(const k in bands){const B=bands[k];o.push([+k,B.n,+B.u0.toFixed(3),+B.u1.toFixed(3),+B.v0.toFixed(3),+B.v1.toFixed(3)])}o.sort((a,b)=>a[0]-b[0]);return JSON.stringify(o)}catch(e){return'ERR '+e.message}},rsc:(m)=>{try{if(!SK)return'noskin';const B=m||{},BP=SK.BPOS;let moved=0;for(const M of SK.meshes){const v=M.v,o=M.vo,w=M.w,nv=o.length/12;for(let i=0;i<nv;i++){const b0=i*12,i4=i*4;let ax=0,ay=0,az=0,sw=0;for(let k=0;k<4;k++){const wt=w[i4+k];if(!(wt>0))continue;const bi=o[b0+8+k]|0;sw+=wt;const sc=B[bi];if(sc){const r=BP[bi];ax+=wt*(r[0]+(o[b0]-r[0])*sc[0]);ay+=wt*(r[1]+(o[b0+1]-r[1])*sc[1]);az+=wt*(r[2]+(o[b0+2]-r[2])*sc[2])}else{ax+=wt*o[b0];ay+=wt*o[b0+1];az+=wt*o[b0+2]}}if(sw>0){v[b0]=ax/sw;v[b0+1]=ay/sw;v[b0+2]=az/sw;if(v[b0]!==o[b0]||v[b0+1]!==o[b0+1]||v[b0+2]!==o[b0+2])moved++}}gl.bindBuffer(gl.ARRAY_BUFFER,M.vb);gl.bufferData(gl.ARRAY_BUFFER,M.v,gl.STATIC_DRAW)}gl.bindBuffer(gl.ARRAY_BUFFER,null);return'moved '+moved}catch(e){return'ERR '+e.message}},stage:(o)=>{try{if(!ACT.length)return'noactors';const a=ACT[o.i||0];POSE={a,x:o.x,z:o.z,yaw:o.yaw||0,clip:o.clip||'Idle',ph:o.ph||0};CAMOVR=[o.cx,o.cy,o.cz,o.tx,o.ty,o.tz];return JSON.stringify({n:ACT.length,team:a.team,ax:+a.x.toFixed(2),az:+a.z.toFixed(2)})}catch(e){return'ERR '+e.message}},unstake:()=>{POSE=null;CAMOVR=null;return'ok'},who:()=>{try{return JSON.stringify(ACT.slice(0,8).map(a=>({t:a.team,x:+a.x.toFixed(1),z:+a.z.toFixed(1),y:+a.y.toFixed(1),yaw:+a.yaw.toFixed(2)})))}catch(e){return'ERR '+e.message}},state:()=>{try{return JSON.stringify({st:ST,n:ACT.length,skq:SKQ.length,posed:!!POSE,cam:[+cam.x.toFixed(1),+cam.y.toFixed(1),+cam.z.toFixed(1)]})}catch(e){return'ERR '+e.message}},uvHead:()=>{try{if(!SK)return 'noskin';let mnY=1e9,mxY=-1e9,V=SK.meshes[0];for(let i=0;i<V.v.length;i+=12){const y=V.v[i+1];if(y<mnY)mnY=y;if(y>mxY)mxY=y}const cut=mnY+(mxY-mnY)*0.88;let u0=9,u1=-9,v0=9,v1=-9,n=0;for(let i=0;i<V.v.length;i+=12){if(V.v[i+1]<cut)continue;const u=V.v[i+6],vv=V.v[i+7];if(u<u0)u0=u;if(u>u1)u1=u;if(vv<v0)v0=vv;if(vv>v1)v1=vv;n++}return JSON.stringify({mnY:+mnY.toFixed(1),mxY:+mxY.toFixed(1),n,u0:+u0.toFixed(3),u1:+u1.toFixed(3),v0:+v0.toFixed(3),v1:+v1.toFixed(3)})}catch(e){return 'ERR '+e.message}},bones:()=>{try{if(!SK)return 'noskin';const inv=m=>{const a=m;const out=new Float32Array(16);const det=1/(a[0]*(a[5]*a[10]-a[6]*a[9])-a[4]*(a[1]*a[10]-a[2]*a[9])+a[8]*(a[1]*a[6]-a[2]*a[5]));out[0]=(a[5]*a[10]-a[6]*a[9])*det;out[4]=-(a[4]*a[10]-a[6]*a[8])*det;out[8]=(a[4]*a[9]-a[5]*a[8])*det;out[12]=0;out[1]=-(a[1]*a[10]-a[2]*a[9])*det;out[5]=(a[0]*a[10]-a[2]*a[8])*det;out[9]=-(a[0]*a[9]-a[1]*a[8])*det;out[13]=0;out[2]=(a[1]*a[6]-a[2]*a[5])*det;out[6]=-(a[0]*a[6]-a[2]*a[4])*det;out[10]=(a[0]*a[5]-a[1]*a[4])*det;out[14]=0;out[3]=-(a[3]*out[0]+a[7]*out[1]+a[11]*out[2]);out[7]=-(a[3]*out[4]+a[7]*out[5]+a[11]*out[6]);out[11]=-(a[3]*out[8]+a[7]*out[9]+a[11]*out[10]);out[15]=1;return out};const o=[];for(let i=0;i<SK.bones;i++){const m=SK.ibm.subarray(i*16,i*16+16);const t=[m[12],m[13],m[14]];o.push([i,SK.parent[i],+t[0].toFixed(1),+t[1].toFixed(1),+t[2].toFixed(1)])}return JSON.stringify(o)}catch(e){return 'ERR '+e.message}},dbgShots:(k)=>JSON.stringify(autoShots(k||'open',[P.x,P.z])),dbgCine:(k)=>{try{runCine({shots:autoShots(k||'mid',[P.x,P.z]),lines:(k==='open')?M.open:(MIDLINES[M.ch]||[]),done:()=>{if(ST==='cine'){CN.on=false;H.sub.style.display='none';document.body.classList.remove('cine');document.body.classList.add('play');ST='play'}}});return 'ok'}catch(e){return 'ERR '+e.message}},voice:()=>({load:VLOAD,lines:VCOUNT,last:VLAST,paused:VAUD?VAUD.paused:null,t:VAUD?+VAUD.currentTime.toFixed(2):null,rs:VAUD?VAUD.readyState:null})};requestAnimationFrame(frame);
   document.addEventListener('pointerdown',()=>{auInit();if(VLOAD!==1&&VAUD)loadVoiceSprite();if(ST==='menu')menuTheme(true)},{once:true})}
  catch(e){console.warn(e);fatal('تعذّر تشغيل اللعبة على هذا الجهاز. جرّب إعادة التحميل.')}}
 boot();
