@@ -610,7 +610,42 @@ function sndRadio(){if(!AU.ok)return;const t=AU.ctx.currentTime;nb(t,.12,3000,12
 let SPK=null,SPKV=[];
 function loadVoices(){try{SPK=window.speechSynthesis;if(!SPK)return;SPKV=SPK.getVoices().filter(v=>/^ar/i.test(v.lang));SPK.onvoiceschanged=()=>{SPKV=SPK.getVoices().filter(v=>/^ar/i.test(v.lang))}}catch(e){}}
 const VOICE={سليم:[.85,1],مريم:[1.35,1.05],'أبو خليل':[.6,.9],حسن:[1,1.1],عادل:[.8,1.1],يوسف:[1.1,1.15],عمر:[.95,1],نادر:[.7,.95],عدو:[.75,1.15],'النقيب':[.9,1]};
-function speak(text,spk,pr){if(!AU.ok||!SPK||!SPKV.length||SET.vv<=0)return;try{if(SPK.speaking&&!pr)return;if(pr)SPK.cancel();const u=new SpeechSynthesisUtterance(text),v=SPKV.find(v=>/EG/i.test(v.lang))||SPKV[0],vp=VOICE[spk]||[1,1];u.voice=v;u.lang=v.lang;u.pitch=vp[0];u.rate=vp[1];u.volume=clamp(SET.vv,0,1);SPK.speak(u)}catch(e){}}
+/* ---- recorded Egyptian voice lines: one mp3 sprite + offsets from voices.json ---- */
+let VSD=null,VAUD=null,VNODE=null,VTMR=null,VLOAD=0,VLAST='',VCOUNT=0;
+async function loadVoiceSprite(){
+ if(VLOAD===1||VLOAD===2)return;VLOAD=2;
+ try{
+  const j=await fetch('voices.json',{cache:'force-cache'});if(!j.ok)throw 0;
+  VSD=await j.json();VCOUNT=VSD.lines?Object.keys(VSD.lines).length:0;
+  const a=new Audio();a.preload='auto';a.src='voices.mp3';VAUD=a;
+  a.addEventListener('canplaythrough',()=>{VLOAD=1},{once:true});
+  a.addEventListener('error',()=>{VLOAD=-1},{once:true});
+  try{a.load()}catch(e){}
+  setTimeout(()=>{if(VLOAD===2&&VAUD&&VAUD.readyState>=2)VLOAD=1},6000);
+ }catch(e){VLOAD=-1}
+}
+function vplay(L,pr){
+ if(!VAUD)return false;
+ if(!VAUD.paused){if(!pr)return true;try{VAUD.pause()}catch(e){}}
+ try{
+  VAUD.currentTime=L[0];
+  if(AU.ctx&&AU.voi&&!VNODE){
+   try{const src=AU.ctx.createMediaElementSource(VAUD),hp=AU.ctx.createBiquadFilter(),bp=AU.ctx.createBiquadFilter(),g=AU.ctx.createGain();
+    hp.type='highpass';hp.frequency.value=230;bp.type='bandpass';bp.frequency.value=1850;bp.Q.value=.55;g.gain.value=1.1;
+    src.connect(hp);hp.connect(bp);bp.connect(g);g.connect(AU.voi);VNODE=src;VAUD.volume=1}
+   catch(e){VAUD.volume=clamp(SET.vv,0,1)}
+  } else if(!VNODE) VAUD.volume=clamp(SET.vv,0,1);
+  const p=VAUD.play();if(p&&p.catch)p.catch(()=>{});
+ }catch(e){return false}
+ clearTimeout(VTMR);VTMR=setTimeout(()=>{try{VAUD.pause()}catch(e){}},Math.max(500,L[1]*1000+150));
+ return true;
+}
+function speak(text,spk,pr){
+ if(SET.vv<=0)return;
+ if(VAUD&&VSD&&VSD.lines&&VSD.lines[text]){VLAST=text;vplay(VSD.lines[text],pr);return}
+ if(!SPK||!SPKV.length)return;
+ try{if(SPK.speaking&&!pr)return;if(pr)SPK.cancel();const u=new SpeechSynthesisUtterance(text),v=SPKV.find(v=>/EG/i.test(v.lang))||SPKV[0],vp=VOICE[spk]||[1,1];u.voice=v;u.lang=v.lang;u.pitch=vp[0];u.rate=vp[1];u.volume=clamp(SET.vv,0,1);SPK.speak(u)}catch(e){}
+}
 let bedNodes=null;
 function startBed(){const c=AU.ctx;
  const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const g=c.createGain();g.gain.value=.05;
@@ -2013,7 +2048,7 @@ function showLoading(t){$('#ld').style.display='flex';$('#ldh').style.display='n
 function hideLoading(){$('#ld').style.display='none'}
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function setUI(html,cls){H.ui.className='on';H.ui.innerHTML=html;document.body.classList.remove('play');if(cls)document.body.classList.add(cls)}
-function showMenu(){ST='menu';inReset();menuTheme(true);document.body.classList.remove('play','cine');const c=SAVE.cont&&SAVE.cont.m;
+function showMenu(){ST='menu';if(deferred)$('#install').style.display='flex';inReset();menuTheme(true);document.body.classList.remove('play','cine');const c=SAVE.cont&&SAVE.cont.m;
  setUI('<div class="panel"><div class="menuc"><h1 class="t1">اللهيب</h1><div class="sub">الرقيب أول عمر شعبان يعود إلى الحارة</div>'+(c?'<button class="btn pri" data-a="continue">متابعة</button>':'')+'<button class="btn'+(c?'':' pri')+'" data-a="play">العب</button><button class="btn" data-a="story">القصة</button><button class="btn" data-a="missions">المهام</button><button class="btn" data-a="settings">الإعدادات</button><button class="btn" data-a="about">عن اللعبة</button><div class="row"><button class="btn" style="min-width:0" data-a="stats">الإحصائيات</button><button class="btn" style="min-width:0" data-a="codex">الأرشيف</button><button class="btn" style="min-width:0" data-a="ach">الإنجازات</button></div></div></div>')}
 function showStory(){setUI('<div class="panel solid"><div class="t2">القصة</div>'+STORY.map(s=>'<div class="card"><h3>'+s.t+'</h3>'+s.d+'</div>').join('')+'<div class="t2" style="margin-top:14px">الشخصيات</div>'+CAST.map(c=>'<div class="card"><h3>'+c[0]+'</h3>'+c[1]+'</div>').join('')+'<button class="btn" data-a="menu">رجوع</button></div>')}
 function showMissions(){let h='<div class="panel solid"><div class="t2">المهام</div>';let ch=0;for(const m of MIS){if(m.ch!==ch){ch=m.ch;h+='<h3 style="color:var(--g);margin:12px 0 4px">'+STORY[ch-1].t+'</h3>'}const lk=m.id>SAVE.prog.unlocked;h+='<div class="card ms'+(lk?' lk':'')+'" '+(lk?'':'data-a="mis" data-v="'+m.id+'"')+'><span>'+ar(m.id)+'. '+m.name+'</span><span class="stars">'+(lk?'🔒':stars(SAVE.prog.stars[m.id]||0))+'</span></div>'}
@@ -2025,7 +2060,7 @@ function showSettings(from){const r=(k,l,mn,mx,st)=>'<div class="set"><span>'+l+
  r('sh','حساسية التصويب من الوسط',.3,2.2,.05)+r('sa','حساسية التصويب بالمنظار',.2,1.6,.05)+r('aa','قوة المساعدة على التصويب',0,1,.05)+r('vm','الصوت العام',0,1,.05)+r('vu','الموسيقى',0,1,.05)+r('vx','المؤثرات',0,1,.05)+r('vv','الأصوات والحوار',0,1,.05)+r('subs','حجم الترجمة',.8,1.6,.1)+
  c('inv','عكس المحور الرأسي')+c('vib','الاهتزاز')+c('sub','الترجمة')+c('shake','اهتزاز الشاشة')+c('cb','مؤشر مناسب لعمى الألوان')+
  '<div class="row"><button class="btn" data-a="fs">ملء الشاشة</button><button class="btn" data-a="reset">إعادة الضبط</button><button class="btn pri" data-a="'+(from==='pause'?'pausemenu':'menu')+'">رجوع</button></div></div>')}
-function showAbout(){setUI('<div class="panel solid"><div class="t2">عن اللعبة</div><div class="card"><h3>اللهيب</h3>لعبة تصويب من منظور الشخص الأول بروح مصرية: شوارع وبيوت وجنود وقصة عن ثمن تحرير بيتك بنفسك.</div><div class="card"><h3>الفريق</h3>برمجة المحرك، الفن الإجرائي، تصميم المراحل، الصوت، والواجهة العربية: عمل واحد متكامل.</div><div class="card"><h3>الأصول والتراخيص</h3>كل الخامات والنماذج والأصوات والموسيقى مولَّدة برمجياً داخل اللعبة. لا توجد أصول من طرف ثالث، ولا شبكة، ولا حسابات، ولا إعلانات.</div><div class="card"><h3>ملاحظات التشغيل</h3>تعمل بدون إنترنت بعد أول تحميل. الأصوات الناطقة تعتمد على صوت عربي مثبّت في هاتفك، ومع غيابه تظهر الترجمة.</div><div class="card" data-a="ver">الإصدار ١٫٠ — اضغط ثلاث مرات هنا لعرض أداة القياس</div><button class="btn" data-a="menu">رجوع</button></div>')}
+function showAbout(){setUI('<div class="panel solid"><div class="t2">عن اللعبة</div><div class="card"><h3>اللهيب</h3>لعبة تصويب من منظور الشخص الأول بروح مصرية: شوارع وبيوت وجنود وقصة عن ثمن تحرير بيتك بنفسك.</div><div class="card"><h3>الفريق</h3>برمجة المحرك، الفن الإجرائي، تصميم المراحل، الصوت، والواجهة العربية: عمل واحد متكامل.</div><div class="card"><h3>الأصول والتراخيص</h3>كل الخامات والنماذج والأصوات والموسيقى مولَّدة برمجياً داخل اللعبة. لا توجد أصول من طرف ثالث، ولا شبكة، ولا حسابات، ولا إعلانات.</div><div class="card"><h3>ملاحظات التشغيل</h3>تعمل بدون إنترنت بعد أول تحميل. حوارات الجنود والراديو ملفات صوت مصرية مسجّلة داخل اللعبة نفسها، وتظهر معها الترجمة.</div><div class="card" data-a="ver">الإصدار ١٫٠ — اضغط ثلاث مرات هنا لعرض أداة القياس</div><button class="btn" data-a="menu">رجوع</button></div>')}
 function showStats(){const s=SAVE.stats,k=Object.entries(s.kills).map(e=>(WP[e[0]]?WP[e[0]].n:e[0]==='gren'?'قنبلة':e[0])+': '+ar(e[1])).join('، ')||'—';
  setUI('<div class="panel solid"><div class="t2">الإحصائيات</div><div class="card grid2"><div>الطلقات: '+ar(s.shots)+'</div><div>الدقة: '+ar(s.shots?Math.round(s.hits/s.shots*100):0)+'٪</div><div>إصابات الرأس: '+ar(s.head)+'</div><div>مرات الموت: '+ar(s.deaths)+'</div><div>زمن اللعب: '+ar(Math.round(s.time/60))+' دقيقة</div><div>مهام منجزة: '+ar(s.done)+'</div><div>إصابات مدنيين: '+ar(s.civ||0)+'</div></div><div class="card"><h3>القتلى حسب السلاح</h3>'+k+'</div><button class="btn" data-a="menu">رجوع</button></div>')}
 function showCodex(){setUI('<div class="panel solid"><div class="t2">الأرشيف</div>'+CODEX.map((c,i)=>'<div class="card"><h3>'+(SAVE.codex[i+1]?c[0]:'🔒 وثيقة مقفلة')+'</h3>'+(SAVE.codex[i+1]?c[1]:'تُفتح عند إنهاء المهمة '+ar(i+1))+'</div>').join('')+'<button class="btn" data-a="menu">رجوع</button></div>')}
@@ -2048,7 +2083,7 @@ function setupAct(a,el){const v=el&&el.dataset?el.dataset.v:null;sndUI(0);auInit
   case'pausemenu':pauseGame2();break;
   case'mis':startMission(+v,0);break;
   case'diff':SET.diff=+v;saveNow();showBriefing(M.id);break;
-  case'start':{reqFS();beginOpening();H.ui.className='';H.ui.innerHTML='';break}
+  case'start':{$('#install').style.display='none';reqFS();beginOpening();H.ui.className='';H.ui.innerHTML='';break}
   case'resume':resumeGame();break;
   case'restart':retryMission();break;
   case'retry':retryMission();break;
@@ -2070,7 +2105,7 @@ H.ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.
 $('#skip').addEventListener('click',()=>skipCine());$('#instx').addEventListener('click',()=>$('#install').style.display='none');
 H.ui.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(t.type==='checkbox')SET[k]=t.checked;else if(t.type==='range')SET[k]=parseFloat(t.value);else SET[k]=k==='diff'?+t.value:t.value;saveNow();applyVol();if(k==='q')applyQuality()});
 $('#bpause').addEventListener('click',()=>pauseGame());
-let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').style.display='flex'});
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(ST==='menu')$('#install').style.display='flex'});
 $('#instb').addEventListener('click',async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null}$('#install').style.display='none'});
 function applyQuality(){const q=SET.q;if(q==='auto')applyTier(0);else applyTier(q==='high'?0:q==='mid'?2:4);Qs.lastStep=performance.now();fAcc=0;fN=0;warm=0}
 function effKey(i){const t=TIERS[i];return[Math.min(DPR,t.pr),t.sh,t.an,t.post,t.fd].join()}
@@ -2100,12 +2135,12 @@ function frame(now){requestAnimationFrame(frame);if(GLLOST||ST==='boot')return;
 /* ================= BOOT ================= */
 async function registerSW(){if(!('serviceWorker'in navigator))return;try{const had=!!navigator.serviceWorker.controller;await navigator.serviceWorker.register('sw.js');navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('تم تحديث اللعبة. ستظهر النسخة الجديدة عند التشغيل القادم.',4500)})}catch(e){}}
 async function boot(){
- try{initInput();loadVoices();registerSW();applyVol();
+ try{initInput();loadVoices();registerSW();loadVoiceSprite();applyVol();
   await buildTextures((k,n)=>setLoad(.05+k*.7,'جارٍ إنشاء الخامات…'));initBatches();loadSkinModel();setLoad(.82,'جارٍ بناء الشارع…');await sleep(30);
   applyQuality();M=MISN[1];pickGen(M);finalizeLevel();LV.qhook=QH;MS={t:0,kills:0,head:0,shots:0,hits:0,deaths:0,civ:0,obj:null,oi:0};
   Object.assign(P,{x:LV.start.x,z:LV.start.z,y:0,hp:100});wInit();
-  setLoad(1,'جاهز');await sleep(250);hideLoading();ST='menu';document.body.classList.add('menu');showMenu();window.LAHEEB={v:'1.0'};requestAnimationFrame(frame);
-  document.addEventListener('pointerdown',()=>{auInit();if(ST==='menu')menuTheme(true)},{once:true})}
+  setLoad(1,'جاهز');await sleep(250);hideLoading();ST='menu';document.body.classList.add('menu');showMenu();window.LAHEEB={v:'1.4.0',voice:()=>({load:VLOAD,lines:VCOUNT,last:VLAST,paused:VAUD?VAUD.paused:null,t:VAUD?+VAUD.currentTime.toFixed(2):null,rs:VAUD?VAUD.readyState:null})};requestAnimationFrame(frame);
+  document.addEventListener('pointerdown',()=>{auInit();if(VLOAD!==1&&VAUD)loadVoiceSprite();if(ST==='menu')menuTheme(true)},{once:true})}
  catch(e){console.warn(e);fatal('تعذّر تشغيل اللعبة على هذا الجهاز. جرّب إعادة التحميل.')}}
 boot();
 /*==END==*/
