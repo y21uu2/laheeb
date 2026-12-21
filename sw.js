@@ -1,5 +1,5 @@
 /* اللهيب — service worker: precaches the whole game so it boots and plays with no network. */
-const V='laheeb-v1.7.31';
+const V='laheeb-v1.7.32';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.svg','icon-512.svg','soldier.bin','sold_tex1.jpg','voices.json','voices.mp3','amb_radio.wav','amb_dogs.wav'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
