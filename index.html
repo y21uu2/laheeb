@@ -1881,12 +1881,41 @@ function updProg(dt){const g=MS.prog;if(!g)return;const it=g.it;if(hdist(it.x,it
 function prog(k){const f=$('#flarebar');f.style.display=k>0?'block':'none';f.firstChild.style.width=(k*100)+'%'}
 /* ================= CINEMATICS ================= */
 const CN={on:false,t:0,shots:[],lines:[],li:0,done:null,dur:1};
-function autoShots(kind,anchor){const sx=LV.start.x,sz=LV.start.z;const p1=LV.pts[0]||[sx,sz+10],p2=LV.pts[1]||p1;
- if(kind==='open'){const fy=LV.floorY;return[
-  {a:[sx+16,13,sz-8],b:[sx+9,7,sz+8],la:[sx,1.5,sz+16],lb:[p1[0],1.5,p1[1]],d:5},
-  {a:[sx-2.5,1.7,sz+1],b:[sx-2.5,1.7,sz+14],la:[p1[0],1.6,p1[1]],lb:[p2[0],1.6,p2[1]],d:4.5},
-  {a:[sx+2.5,1.3,sz-3.5],b:[sx+1.2,1.5,sz-2],la:[sx,1.6,sz+9],lb:[sx,1.6,sz+9],d:4.5}].map(s=>{s.a[1]+=fy;s.b[1]+=fy;s.la[1]+=fy;s.lb[1]+=fy;return s}).filter((s,i)=>i>0||!LV.indoor)}
- const x=anchor[0],z=anchor[1],y=P.y;return[{a:[x+7,y+3.5,z-7],b:[x+4,y+2.3,z-4.5],la:[x,y+1.5,z],lb:[x,y+1.6,z],d:6},{a:[x-5,y+1.2,z+5],b:[x-3.5,y+1.5,z+3.5],la:[x,y+1.7,z],lb:[x,y+1.7,z],d:5}]}
+/* camera placement: a shot point is only used if it is outside geometry and sees its subject */
+function camPoint(x,y,z,la){
+ const q=navPos(x,z,18);if(q){x=q[0];z=q[1]}
+ y=Math.max(y,LV.floorY+1.25);
+ for(let k=0;k<3;k++){let near=null,nd=1e9;
+  for(const a of ACT){if(a.dead||a.team==='c')continue;const d=Math.hypot(a.x-x,a.z-z);if(d<nd){nd=d;near=a}}
+  if(!near||nd>2.3)break;
+  const dx=(x-near.x)/(nd||1),dz=(z-near.z)/(nd||1);
+  x+=dx*(2.6-nd);z+=dz*(2.6-nd);
+  const q2=navPos(x,z,10);if(q2){x=q2[0];z=q2[1]}
+ }
+ for(let k=0;k<12;k++){
+  if(los(x,y,z,la[0],la[1],la[2]))return[x,y,z];
+  x+=(la[0]-x)*.2;z+=(la[2]-z)*.2;y+=.5;
+ }
+ const q2=navPos(la[0],la[2],14)||[la[0],la[2]];
+ return[q2[0],Math.max(LV.floorY+2.6,y),q2[1]];
+}
+function autoShots(kind,anchor){const sx=LV.start.x,sz=LV.start.z,fy=LV.floorY;
+ if(kind==='open'){
+  const down=[sx,fy+1.6,sz+11], back=[sx,fy+1.6,sz+1.5], fwd=[sx,fy+1.5,sz+18];
+  const sh=[
+   {a:camPoint(sx-2.9,fy+1.8,sz-6.5,down),b:camPoint(sx-2.4,fy+1.8,sz-2.2,down),la:down,lb:down,d:5},
+   {a:camPoint(sx+2.4,fy+1.7,sz+13,back),b:camPoint(sx+1.7,fy+1.7,sz+8.5,back),la:back,lb:back,d:4.5},
+   {a:camPoint(sx+0.9,fy+4.6,sz+7,fwd),b:camPoint(sx+0.6,fy+3.2,sz+10.5,fwd),la:fwd,lb:fwd,d:4.5}];
+  return sh.filter(s=>s.a&&s.b);
+ }
+ const x=anchor[0],z=anchor[1];
+ const la=[x,fy+1.5,z];
+ const ang=(Math.abs(cam.x-x)+Math.abs(cam.z-z)>.2)?Math.atan2(cam.x-x,cam.z-z):0;
+ const mk=(da,dist,yy,la2)=>{const a2=ang+da,cx=x+Math.sin(a2)*dist,cz=z+Math.cos(a2)*dist;
+  return{a:camPoint(cx,yy,cz,la2),b:camPoint(cx+Math.sin(a2)*1.1,yy,cz+Math.cos(a2)*1.1,la2),la:la2,lb:la2,d:5.5}};
+ const sh=[mk(.6,6.5,fy+2.2,la),mk(-.8,4.6,fy+1.65,la),mk(2.5,5.2,fy+1.9,la)];
+ return sh.filter(s=>s.a&&s.b);
+}
 function runCine(c){CN.on=true;CN.t=0;CN.shots=c.shots;CN.lines=c.lines||[];CN.done=c.done;CN.li=0;CN.dur=CN.shots.reduce((s,x)=>s+x.d,0);let vmax=0;for(const q of CN.lines){const v=vdur(q[1]);if(v>vmax)vmax=v}CN.lineStep=Math.max(3.3,CN.dur/Math.max(1,CN.lines.length),vmax+0.4);ST='cine';document.body.classList.add('cine');document.body.classList.remove('play');inReset();CN.sub=-1;
  if(CN.lines.length)after(0,()=>{})}
 function cineUpdate(dt){CN.t+=dt;let t=CN.t,sh=null,k=0;for(const s of CN.shots){if(t<=s.d){sh=s;k=t/s.d;break}t-=s.d}if(!sh){sh=CN.shots[CN.shots.length-1];k=1}
@@ -2140,7 +2169,7 @@ async function boot(){
   await buildTextures((k,n)=>setLoad(.05+k*.7,'جارٍ إنشاء الخامات…'));initBatches();loadSkinModel();setLoad(.82,'جارٍ بناء الشارع…');await sleep(30);
   applyQuality();M=MISN[1];pickGen(M);finalizeLevel();LV.qhook=QH;MS={t:0,kills:0,head:0,shots:0,hits:0,deaths:0,civ:0,obj:null,oi:0};
   Object.assign(P,{x:LV.start.x,z:LV.start.z,y:0,hp:100});wInit();
-  setLoad(1,'جاهز');await sleep(250);hideLoading();ST='menu';document.body.classList.add('menu');showMenu();window.LAHEEB={v:'1.4.0',voice:()=>({load:VLOAD,lines:VCOUNT,last:VLAST,paused:VAUD?VAUD.paused:null,t:VAUD?+VAUD.currentTime.toFixed(2):null,rs:VAUD?VAUD.readyState:null})};requestAnimationFrame(frame);
+  setLoad(1,'جاهز');await sleep(250);hideLoading();ST='menu';document.body.classList.add('menu');showMenu();window.LAHEEB={v:'1.5.0',dbgShots:(k)=>JSON.stringify(autoShots(k||'open',[P.x,P.z])),dbgCine:(k)=>{try{runCine({shots:autoShots(k||'mid',[P.x,P.z]),lines:(k==='open')?M.open:(MIDLINES[M.ch]||[]),done:()=>{if(ST==='cine'){CN.on=false;H.sub.style.display='none';document.body.classList.remove('cine');document.body.classList.add('play');ST='play'}}});return 'ok'}catch(e){return 'ERR '+e.message}},voice:()=>({load:VLOAD,lines:VCOUNT,last:VLAST,paused:VAUD?VAUD.paused:null,t:VAUD?+VAUD.currentTime.toFixed(2):null,rs:VAUD?VAUD.readyState:null})};requestAnimationFrame(frame);
   document.addEventListener('pointerdown',()=>{auInit();if(VLOAD!==1&&VAUD)loadVoiceSprite();if(ST==='menu')menuTheme(true)},{once:true})}
  catch(e){console.warn(e);fatal('تعذّر تشغيل اللعبة على هذا الجهاز. جرّب إعادة التحميل.')}}
 boot();
