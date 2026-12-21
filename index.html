@@ -855,16 +855,25 @@ function facade(s,fx,z0,w,floors,style,o){const R=LV.R,out=-s,rg=(off,dp)=>{cons
  const n=Math.max(1,Math.floor((w-.8)/2.7)),sp=w/n;
  for(let f=0;f<floors;f++){const yb=f*3.2;
   for(let i=0;i<n;i++){const zc=z0+sp*(i+.5);
-   if(f===0&&i===o.doorI){const[a,b]=rg(0,.08);bx('wood',a,0,zc-.55,b,2.2,zc+.55,[170,140,100],{f:0});const[c,d]=rg(0,.2);vb('concrete',c,2.2,zc-.7,d,2.4,zc+.7,C.grey);continue}
+   if(f===0&&i===o.doorI){/* recessed entrance: dark reveal, inset door, stone jambs, lintel, step */
+    {const[a,b]=rg(0,.015);bx('concrete',a,0,zc-.8,b,2.55,zc+.8,[72,68,62],{f:0})}
+    {const[a,b]=rg(.015,.1);bx('wood',a,0,zc-.56,b,2.24,zc+.56,[164,132,94],{f:0});const[e,g]=rg(.1,.115);vb('metal',e,1.05,zc-.5,g,1.12,zc+.5,[120,110,96]);vb('metal',e,1.7,zc-.5,g,1.77,zc+.5,[120,110,96]);vb('metal',e,1.1,zc+.05,g,1.72,zc+.12,[120,110,96])}
+    {const[a,b]=rg(.1,.22);vb('concrete',a,0,zc-.74,b,2.4,zc-.6,[168,163,152]);vb('concrete',a,0,zc+.6,b,2.4,zc+.74,[168,163,152]);vb('concrete',a,2.4,zc-.74,b,2.56,zc+.74,[178,173,162])}
+    {const[a,b]=rg(0,.55);vb('concrete',a,0,zc-.86,b,.14,zc+.86,[184,180,172]);const[e,g]=rg(.5,.56);vb('concrete',e,0,zc-.86,g,.05,zc+.86,[142,138,130])}
+    continue}
    if(f===0&&o.shop){const[a,b]=rg(0,.06);bx('glass',a,.5,zc-sp*.42,b,2.3,zc+sp*.42,C.white,{f:0});const[c,d]=rg(0,.5);vb('wood',c,0,zc-sp*.42,d,.9,zc+sp*.42,[200,175,140]);
     if(i===(n>>1)){const[e,g]=rg(.01,.05);signQ(o.sidx,(e+g)/2,2.55,zc,Math.min(2.8,sp),.7,out,0)}
     const[p,q]=rg(0,1.5);tb('cloth',(p+q)/2,2.65,zc,.75,.03,sp*.45,0,0,out*.25,[C.c1,C.c2,C.c3,C.c4][(i+o.sidx)&3],1.2);continue}
-   const y0=yb+1.0,y1=yb+2.5,hw=.5,[a,b]=rg(0,.07);bx('glass',a,y0,zc-hw,b,y1,zc+hw,C.white,{f:0});
-   const[c,d]=rg(0,.2);vb('concrete',c,y0-.08,zc-hw-.1,d,y0,zc+hw+.1,C.grey);
+   const y0=yb+1.0,y1=yb+2.5,hw=.5;
+   {const[a,b]=rg(-.002,.012);bx('concrete',a,y0-.18,zc-hw-.16,b,y1+.16,zc+hw+.16,[76,71,64],{f:0})}
+   {const[a,b]=rg(.012,.075);const gc=[[70,88,100],[58,74,88],[84,96,104],[66,80,76],[92,86,78]][(i*3+f)&3];bx('glass',a,y0,zc-hw,b,y1,zc+hw,gc,{f:0})}
+   {const[a,b]=rg(.075,.135);vb('metal',a,y0,zc-hw,b,y1,zc-hw+.06,[152,152,148]);vb('metal',a,y0,zc+hw-.06,b,y1,zc+hw,[152,152,148]);vb('metal',a,y1-.07,zc-hw,b,y1,zc+hw,[162,162,158]);vb('metal',a,y0,zc-hw,b,y0+.06,zc+hw,[162,162,158]);vb('metal',a,y0,zc-.035,b,y1,zc+.035,[136,136,132]);vb('metal',a,(y0+y1)/2-.03,zc-hw,b,(y0+y1)/2+.03,zc+hw,[136,136,132])}
+   const[c,d]=rg(0,.24);vb('concrete',c,y0-.11,zc-hw-.16,d,y0,zc+hw+.16,[190,186,176]);{const[e,g]=rg(.24,.285);vb('concrete',e,y0-.22,zc-hw-.1,g,y0-.11,zc+hw+.1,[128,122,112])}
+   if(R()<.4){const[e,g]=rg(.001,.014);vb('plaster',e,y0-1.25,zc-hw*.55,g,y0-.2,zc+hw*.55,[198,188,174])}
    if(style===0||style===2){const[e,g]=rg(.0,.12);vb('wood',e,y0,zc-hw-.45,g,y1,zc-hw,[130,150,110]);vb('wood',e,y0,zc+hw,g,y1,zc+hw+.45,[130,150,110])}
    if(style===2){const[e,g]=rg(0,.18);vb('concrete',e,y1,zc-hw-.15,g,y1+.2,zc+hw+.15,C.cream)}
    if(style===3&&R()<.45){const ac=fx+out*.45;acUnit(out>0?fx+.0:fx,y0-.1,zc+hw+.7,out>0?1:-1)}
-   if(f>0&&(style===0||style===3)&&i%2===0&&!o.ruinTop){const[e,g]=rg(0,1.0);vb('concrete',e,yb,zc-1.1,g,yb+.15,zc+1.1,C.grey);const[h1,h2]=rg(.95,.05);vb('metal',h1,yb+.15,zc-1.1,h2,yb+1.05,zc+1.1,C.black);
+   if(f>0&&(style===0||style===3)&&i%2===0&&!o.ruinTop){const[e,g]=rg(0,1.0);vb('concrete',e,yb,zc-1.1,g,yb+.15,zc+1.1,C.grey);const[u,v]=rg(.15,.2);vb('concrete',u,yb-.28,zc-1.05,v,yb,zc+1.05,[126,120,110]);const[h1,h2]=rg(.95,.05);vb('metal',h1,yb+.15,zc-1.1,h2,yb+1.05,zc-1.04,C.black);vb('metal',h1,yb+.15,zc+1.04,h2,yb+1.05,zc+1.1,C.black);vb('metal',h1,yb+.15,zc-1.1,h2,yb+.21,zc+1.1,C.black);vb('metal',h1,yb+.99,zc-1.1,h2,yb+1.06,zc+1.1,[150,150,146]);for(let k=0;k<7;k++){const zz=zc-1.0+k*.33;vb('metal',h1,yb+.15,zz,h2,yb+1.02,zz+.05,[120,120,116])}
      if(R()<.5)LV.laundry.push({x:fx+out*.85,y:yb+.75,z:zc,col:[C.c1,C.c2,C.c3,C.c4,C.pink][(R()*5)|0],ph:R()*6});}
    if(style===1&&f>=0){const[e,g]=rg(0,.12);vb('concrete',e,yb,zc-sp/2-.08,g,yb+3.2,zc-sp/2+.08,C.grey)}
   }
@@ -876,7 +885,13 @@ function building(s,z0,w,d,floors,style,o){o=o||{};const R=LV.R,fx=s*6,xa=s>0?fx
   const ns=Math.floor(w/1.3);for(let i=0;i<ns;i++){const hh=Hl+R()*(H-Hl)*(R()<.35?0:1),zz=z0+i*w/ns;if(hh>Hl+.2)bx('brick',Math.min(fx,fx+s*.35),Hl,zz,Math.max(fx,fx+s*.35),hh,zz+w/ns,C.brick,{f:0});if(R()<.5)bx('brick',s>0?xb-.35:xa,Hl,zz,s>0?xb:xa+.35,Hl+R()*(H-Hl),zz+w/ns,C.brick,{f:0})}
   bx('concrete',Math.min(fx,fx+s*3),Hl,z0+w*.1,Math.max(fx,fx+s*3),Hl+.25,z0+w*.6,C.grey,{f:0});for(let i=0;i<5;i++){const zz=z0+w*(.1+R()*.5),xx=fx+s*(.2+R()*2.6);sg('metal',xx,Hl+.2,zz,xx+(R()-.5)*.6,Hl+.9+R()*.8,zz+(R()-.5)*.4,.035,[150,90,60])}
   rubble(fx+out*2.2,z0+w*.5,9,2.4);rubble(fx+out*3.6,z0+w*.25,4,1.2)}
- else{bx(mat,xa,0,z0,xb,H,z0+w,col,{m:0});facade(s,fx,z0,w,floors,style,o);if(!o.noDress)dressFacade(s,fx,z0,w,floors,style,o);
+ else{bx(mat,xa,0,z0,xb,H,z0+w,col,{m:0});
+  /* plinth, corner pilasters, damp line, roof stain band */
+  {const p0=Math.min(fx,fx+out*.14),p1=Math.max(fx,fx+out*.14);bx('concrete',p0,0,z0,p1,.62,z0+w,[146,141,130],{f:0});bx('concrete',p0,.62,z0,p1,.72,z0+w,[168,163,152],{f:0})}
+  {const p0=Math.min(fx,fx+out*.1),p1=Math.max(fx,fx+out*.1),cc=AOc(col,168);vb('concrete',p0,0,z0,p1,H,z0+.4,cc);vb('concrete',p0,0,z0+w-.4,p1,H,z0+w,cc)}
+  {const p0=Math.min(fx,fx+out*.004),p1=Math.max(fx,fx+out*.004);vb('plaster',p0,0,z0+.4,p1,.34,z0+w-.4,[118,116,104])}
+  {const p0=Math.min(fx,fx+out*.006),p1=Math.max(fx,fx+out*.006);vb('plaster',p0,H-.9,z0+.4,p1,H-.62,z0+w-.4,AOc(col,205))}
+  facade(s,fx,z0,w,floors,style,o);if(!o.noDress)dressFacade(s,fx,z0,w,floors,style,o);
   const px0=Math.min(fx,fx+s*.3),px1=Math.max(fx,fx+s*.3);vb('concrete',px0,H,z0,px1,H+.55,z0+w,C.grey);vb('concrete',xa,H,z0,xb,H+.55,z0+.3,C.grey);vb('concrete',xa,H,z0+w-.3,xb,H+.55,z0+w,C.grey);
   if(R()<.5){const tx=fx+s*(d*.5),tz=z0+w*.5;cylG('metal',tx,H,tz,.9,1.3,[110,130,150],10,.9)}
   if(R()<.35)sg('metal',fx+s*2,H,z0+w*.3,fx+s*2,H+3.5,z0+w*.3,.05,C.dark)}
