@@ -1,5 +1,5 @@
 /* اللهيب — service worker: network-first for the page itself (so a fresh link always opens the live build), cache-first for the heavy assets so it still boots with no network. */
-const V='laheeb-v1.8.41';
+const V='laheeb-v1.8.42';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.svg','icon-512.svg','soldier.bin','sold_tex1.jpg','voices.json','voices.mp3','amb_radio.wav','amb_dogs.wav'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
